@@ -379,7 +379,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     justifyContent: 'center',
   },
   featureCard: {
-    width: width > 768 ? (width - 88) / 2 : (width > 480 ? (width - 68) / 2 : width - 48),
+    width: width > 768 ? (width - 88) / 3 : (width > 480 ? (width - 68) / 2 : width - 48),
     padding: 24,
     borderRadius: 20,
     borderWidth: 1,

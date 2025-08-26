@@ -1,11 +1,22 @@
-import { Tabs } from 'expo-router';
-import { User, Settings, Eye, ChartBar as BarChart3 } from 'lucide-react-native';
+import { Tabs, router } from 'expo-router';
+import { User, Settings, Eye, ChartBar as BarChart3, DollarSign, Shield } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/hooks/useAuth';
+import { View, ActivityIndicator } from 'react-native';
 
 export default function TabLayout() {
   const { theme } = useTheme();
   const { t } = useLanguage();
+  const { isLoading, isAdmin } = useAuth();
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <Tabs
@@ -32,10 +43,10 @@ export default function TabLayout() {
         options={{
           title: t('nav.preview'),
           tabBarIcon: ({ size, color, focused }) => (
-            <Eye 
-              size={size} 
-              color={focused ? theme.colors.primary : theme.colors.textSecondary} 
-              strokeWidth={2} 
+            <Eye
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
             />
           ),
         }}
@@ -45,10 +56,10 @@ export default function TabLayout() {
         options={{
           title: t('nav.profile'),
           tabBarIcon: ({ size, color, focused }) => (
-            <User 
-              size={size} 
-              color={focused ? theme.colors.primary : theme.colors.textSecondary} 
-              strokeWidth={2} 
+            <User
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
             />
           ),
         }}
@@ -58,10 +69,23 @@ export default function TabLayout() {
         options={{
           title: t('nav.analytics'),
           tabBarIcon: ({ size, color, focused }) => (
-            <BarChart3 
-              size={size} 
-              color={focused ? theme.colors.primary : theme.colors.textSecondary} 
-              strokeWidth={2} 
+            <BarChart3
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="tips"
+        options={{
+          title: t('nav.tips'),
+          tabBarIcon: ({ size, color, focused }) => (
+            <DollarSign
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
             />
           ),
         }}
@@ -71,10 +95,24 @@ export default function TabLayout() {
         options={{
           title: t('nav.settings'),
           tabBarIcon: ({ size, color, focused }) => (
-            <Settings 
-              size={size} 
-              color={focused ? theme.colors.primary : theme.colors.textSecondary} 
-              strokeWidth={2} 
+            <Settings
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="admin"
+        options={{
+          href: isAdmin ? '/(tabs)/admin' : null,
+          title: 'Admin',
+          tabBarIcon: ({ size, color, focused }) => (
+            <Shield
+              size={size}
+              color={focused ? theme.colors.primary : theme.colors.textSecondary}
+              strokeWidth={2}
             />
           ),
         }}

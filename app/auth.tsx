@@ -27,6 +27,7 @@ interface FormData {
   password: string;
   confirmPassword: string;
   fullName: string;
+  username: string;
 }
 
 interface FormErrors {
@@ -34,6 +35,7 @@ interface FormErrors {
   password?: string;
   confirmPassword?: string;
   fullName?: string;
+  username?: string;
 }
 
 interface AuthMessage {
@@ -58,6 +60,7 @@ export default function AuthScreen() {
     password: '',
     confirmPassword: '',
     fullName: '',
+    username: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
 
@@ -93,6 +96,10 @@ export default function AuthScreen() {
         newErrors.fullName = t('auth.errors.fullNameRequired') || 'Full name is required';
       }
 
+      if (!formData.username) {
+        newErrors.username = t('auth.errors.usernameRequired') || 'Username is required';
+      }
+
       if (!formData.confirmPassword) {
         newErrors.confirmPassword = t('auth.errors.confirmPasswordRequired') || 'Please confirm your password';
       } else if (formData.password !== formData.confirmPassword) {
@@ -117,8 +124,8 @@ export default function AuthScreen() {
         if (existingUser) {
           setAuthMessage({
             type: 'error',
-            title: 'Sign Up Failed',
-            message: 'An account with this email already exists.',
+            title: t('auth.errors.signUpFailed'),
+            message: t('auth.errors.emailExists'),
           });
           setIsLoading(false);
           return;
@@ -128,18 +135,19 @@ export default function AuthScreen() {
           fullName: formData.fullName,
           email: formData.email,
           password: formData.password, // In a real app, hash this!
+          username: formData.username,
         };
 
         await AsyncStorage.setItem(`user_${formData.email}`, JSON.stringify(newUser));
 
         setAuthMessage({
           type: 'success',
-          title: 'Account Created!',
-          message: 'Your account has been created successfully!',
+          title: t('auth.success.accountCreated'),
+          message: t('auth.success.accountCreatedDesc'),
         });
         
         // Automatically log in after sign up
-        await login({ fullName: newUser.fullName, email: newUser.email });
+        await login({ fullName: newUser.fullName, email: newUser.email, role: 'user' });
         router.replace('/');
 
       } else {
@@ -148,8 +156,8 @@ export default function AuthScreen() {
         if (!userJSON) {
           setAuthMessage({
             type: 'error',
-            title: 'Sign In Failed',
-            message: 'No account found with this email.',
+            title: t('auth.errors.signInFailed'),
+            message: t('auth.errors.noAccount'),
           });
           setIsLoading(false);
           return;
@@ -160,8 +168,8 @@ export default function AuthScreen() {
         if (user.password !== formData.password) {
           setAuthMessage({
             type: 'error',
-            title: 'Sign In Failed',
-            message: 'Incorrect password. Please try again.',
+            title: t('auth.errors.signInFailed'),
+            message: t('auth.errors.incorrectPassword'),
           });
           setIsLoading(false);
           return;
@@ -169,19 +177,20 @@ export default function AuthScreen() {
 
         setAuthMessage({
           type: 'success',
-          title: 'Welcome Back!',
-          message: 'You have been signed in successfully!',
+          title: t('auth.success.welcomeBack'),
+          message: t('auth.success.signInSuccess'),
         });
 
-        await login({ fullName: user.fullName, email: user.email });
+        const userData = { fullName: user.fullName, email: user.email, role: user.role || 'user' };
+        await login(userData);
         router.replace('/');
       }
     } catch (error) {
       console.error('Authentication error:', error);
       setAuthMessage({
         type: 'error',
-        title: 'Authentication Failed',
-        message: 'An unexpected error occurred. Please try again.',
+        title: t('auth.errors.authFailed'),
+        message: t('auth.errors.unexpectedError'),
       });
     } finally {
       setIsLoading(false);
@@ -191,8 +200,8 @@ export default function AuthScreen() {
   const handleSocialAuth = (provider: string) => {
    setAuthMessage({
      type: 'error',
-     title: 'Feature Coming Soon',
-     message: `Sign in with ${provider} is not yet available. Please sign up or sign in using your email for now.`
+     title: t('auth.errors.featureComingSoon'),
+     message: `${t('auth.errors.featureComingSoonDesc')} ${provider}`
    });
   };
 
@@ -254,12 +263,12 @@ export default function AuthScreen() {
             </View>
           </View>
           <Text style={styles.heroTitle}>
-            {isSignUp ? 'Create Your Account' : 'Welcome Back'}
+            {isSignUp ? t('auth.createAccount') : t('auth.welcomeBack')}
           </Text>
           <Text style={styles.heroSubtitle}>
-            {isSignUp 
-              ? 'Join thousands of creators building their digital presence'
-              : 'Sign in to access your profile and analytics'
+            {isSignUp
+              ? t('auth.joinCreators')
+              : t('auth.signInToAccess')
             }
           </Text>
         </View>
@@ -291,7 +300,7 @@ export default function AuthScreen() {
                   styles.toggleText,
                   isSignUp && styles.toggleTextActive
                 ]}>
-                  Sign Up
+                  {t('auth.signUp')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -310,7 +319,7 @@ export default function AuthScreen() {
                   styles.toggleText,
                   !isSignUp && styles.toggleTextActive
                 ]}>
-                  Sign In
+                  {t('auth.signIn')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -320,7 +329,7 @@ export default function AuthScreen() {
               {/* Full Name (Sign Up Only) */}
               {isSignUp && (
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Full Name</Text>
+                  <Text style={styles.inputLabel}>{t('auth.fullName')}</Text>
                   <View style={[
                     styles.inputContainer,
                     errors.fullName && styles.inputContainerError
@@ -328,7 +337,7 @@ export default function AuthScreen() {
                     <User size={20} color={theme.colors.textSecondary} strokeWidth={2} />
                     <TextInput
                       style={styles.textInput}
-                      placeholder="Enter your full name"
+                      placeholder={t('auth.fullNamePlaceholder')}
                       placeholderTextColor={theme.colors.textTertiary}
                       value={formData.fullName}
                       onChangeText={(text) => updateFormData('fullName', text)}
@@ -342,9 +351,33 @@ export default function AuthScreen() {
                 </View>
               )}
 
+              {isSignUp && (
+                <View style={styles.inputGroup}>
+                  <Text style={styles.inputLabel}>{t('auth.username')}</Text>
+                  <View style={[
+                    styles.inputContainer,
+                    errors.username && styles.inputContainerError
+                  ]}>
+                    <User size={20} color={theme.colors.textSecondary} strokeWidth={2} />
+                    <TextInput
+                      style={styles.textInput}
+                      placeholder={t('auth.usernamePlaceholder')}
+                      placeholderTextColor={theme.colors.textTertiary}
+                      value={formData.username}
+                      onChangeText={(text) => updateFormData('username', text)}
+                      autoCapitalize="none"
+                    />
+                  </View>
+                  {errors.username && (
+                    <Text style={styles.errorText}>{errors.username}</Text>
+                  )}
+                  <Text style={styles.noteText}>{t('auth.usernameNote')}</Text>
+                </View>
+              )}
+
               {/* Email */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Email Address</Text>
+                <Text style={styles.inputLabel}>{t('auth.email')}</Text>
                 <View style={[
                   styles.inputContainer,
                   errors.email && styles.inputContainerError
@@ -352,7 +385,7 @@ export default function AuthScreen() {
                   <Mail size={20} color={theme.colors.textSecondary} strokeWidth={2} />
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Enter your email"
+                    placeholder={t('auth.emailPlaceholder')}
                     placeholderTextColor={theme.colors.textTertiary}
                     value={formData.email}
                     onChangeText={(text) => updateFormData('email', text.toLowerCase())}
@@ -368,7 +401,7 @@ export default function AuthScreen() {
 
               {/* Password */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Password</Text>
+                <Text style={styles.inputLabel}>{t('auth.password')}</Text>
                 <View style={[
                   styles.inputContainer,
                   errors.password && styles.inputContainerError
@@ -376,7 +409,7 @@ export default function AuthScreen() {
                   <Lock size={20} color={theme.colors.textSecondary} strokeWidth={2} />
                   <TextInput
                     style={styles.textInput}
-                    placeholder="Enter your password"
+                    placeholder={t('auth.passwordPlaceholder')}
                     placeholderTextColor={theme.colors.textTertiary}
                     value={formData.password}
                     onChangeText={(text) => updateFormData('password', text)}
@@ -403,7 +436,7 @@ export default function AuthScreen() {
               {/* Confirm Password (Sign Up Only) */}
               {isSignUp && (
                 <View style={styles.inputGroup}>
-                  <Text style={styles.inputLabel}>Confirm Password</Text>
+                  <Text style={styles.inputLabel}>{t('auth.confirmPassword')}</Text>
                   <View style={[
                     styles.inputContainer,
                     errors.confirmPassword && styles.inputContainerError
@@ -411,7 +444,7 @@ export default function AuthScreen() {
                     <Lock size={20} color={theme.colors.textSecondary} strokeWidth={2} />
                     <TextInput
                       style={styles.textInput}
-                      placeholder="Confirm your password"
+                      placeholder={t('auth.confirmPasswordPlaceholder')}
                       placeholderTextColor={theme.colors.textTertiary}
                       value={formData.confirmPassword}
                       onChangeText={(text) => updateFormData('confirmPassword', text)}
@@ -439,7 +472,7 @@ export default function AuthScreen() {
               {/* Forgot Password (Sign In Only) */}
               {!isSignUp && (
                 <TouchableOpacity style={styles.forgotPassword}>
-                  <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+                  <Text style={styles.forgotPasswordText}>{t('auth.forgotPassword')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -451,10 +484,10 @@ export default function AuthScreen() {
                   <Check size={16} color={theme.colors.primary} strokeWidth={2.5} />
                 </View>
                 <Text style={styles.termsText}>
-                  By creating an account, you agree to our{' '}
-                  <Text style={styles.termsLink}>Terms of Service</Text>
-                  {' '}and{' '}
-                  <Text style={styles.termsLink}>Privacy Policy</Text>
+                  {t('auth.termsAgreement')}
+                  <Text style={styles.termsLink}>{t('auth.termsOfService')}</Text>
+                  {' '}{t('auth.and')}{' '}
+                  <Text style={styles.termsLink}>{t('auth.privacyPolicy')}</Text>
                 </Text>
               </View>
             )}
@@ -471,7 +504,7 @@ export default function AuthScreen() {
                 style={styles.submitGradient}
               >
                 <Text style={styles.submitText}>
-                  {isLoading ? 'Please wait...' : (isSignUp ? 'Create Account' : 'Sign In')}
+                  {isLoading ? t('auth.pleaseWait') : (isSignUp ? t('auth.createAccount') : t('auth.signIn'))}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -479,7 +512,7 @@ export default function AuthScreen() {
             {/* Divider */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>or continue with</Text>
+              <Text style={styles.dividerText}>{t('auth.continueWith')}</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -545,7 +578,7 @@ export default function AuthScreen() {
             {/* Switch Auth Mode */}
             <View style={styles.switchContainer}>
               <Text style={styles.switchText}>
-                {isSignUp ? 'Already have an account?' : "Don't have an account?"}
+                {isSignUp ? t('auth.alreadyHaveAccount') : t('auth.noAccount')}
               </Text>
               <TouchableOpacity onPress={() => {
                 setIsSignUp(!isSignUp);
@@ -553,10 +586,12 @@ export default function AuthScreen() {
                 setErrors({});
               }}>
                 <Text style={styles.switchLink}>
-                  {isSignUp ? 'Sign In' : 'Sign Up'}
+                  {isSignUp ? t('auth.signIn') : t('auth.signUp')}
                 </Text>
               </TouchableOpacity>
             </View>
+
+
           </View>
         </ScrollView>
       </View>
@@ -814,6 +849,12 @@ const createStyles = (theme: any) => StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Inter-Medium',
     color: theme.colors.error,
+    marginTop: 4,
+  },
+  noteText: {
+    fontSize: 12,
+    fontFamily: 'Inter-Regular',
+    color: theme.colors.textSecondary,
     marginTop: 4,
   },
   

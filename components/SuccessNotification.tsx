@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Animated,
   Dimensions,
+  Modal,
 } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -13,11 +14,12 @@ interface SuccessNotificationProps {
   visible: boolean;
   message: string;
   onHide: () => void;
+  top?: number;
 }
 
 const { width } = Dimensions.get('window');
 
-export default function SuccessNotification({ visible, message, onHide }: SuccessNotificationProps) {
+export default function SuccessNotification({ visible, message, onHide, top = 60 }: SuccessNotificationProps) {
   const { theme } = useTheme();
   const translateY = new Animated.Value(-100);
   const opacity = new Animated.Value(0);
@@ -64,37 +66,41 @@ export default function SuccessNotification({ visible, message, onHide }: Succes
     });
   };
 
-  if (!visible) return null;
-
-  const styles = createStyles(theme);
+  const styles = createStyles(theme, top);
 
   return (
-    <Animated.View
-      style={[
-        styles.container,
-        {
-          transform: [{ translateY }],
-          opacity,
-        },
-      ]}
+    <Modal
+      transparent={true}
+      visible={visible}
+      animationType="fade"
+      onRequestClose={onHide}
     >
-      <View style={styles.notification}>
-        <View style={styles.iconContainer}>
-          <Check size={20} color="#FFFFFF" strokeWidth={2.5} />
+      <Animated.View
+        style={[
+          styles.container,
+          {
+            transform: [{ translateY }],
+            opacity,
+          },
+        ]}
+      >
+        <View style={styles.notification}>
+          <View style={styles.iconContainer}>
+            <Check size={20} color="#FFFFFF" strokeWidth={2.5} />
+          </View>
+          <Text style={styles.message}>{message}</Text>
         </View>
-        <Text style={styles.message}>{message}</Text>
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </Modal>
   );
 }
 
-const createStyles = (theme: any) => StyleSheet.create({
+const createStyles = (theme: any, top: number) => StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 60,
-    left: 16,
-    right: 16,
-    zIndex: 1000,
+    top: top,
+    width: '100%',
+    paddingHorizontal: 16,
   },
   notification: {
     backgroundColor: theme.colors.success,

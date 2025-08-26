@@ -46,171 +46,6 @@ interface AnalyticsData {
   bounceRate: number;
 }
 
-// Sample data to demonstrate the analytics features
-const sampleAnalytics: AnalyticsData = {
-  profileViews: 2847,
-  linkClicks: 1010,
-  socialClicks: 456,
-  lastUpdated: new Date().toISOString(),
-  dailyViews: [
-    { date: '2024-01-01', views: 45, clicks: 12, socialClicks: 8 },
-    { date: '2024-01-02', views: 52, clicks: 18, socialClicks: 12 },
-    { date: '2024-01-03', views: 38, clicks: 15, socialClicks: 6 },
-    { date: '2024-01-04', views: 67, clicks: 22, socialClicks: 14 },
-    { date: '2024-01-05', views: 71, clicks: 28, socialClicks: 18 },
-    { date: '2024-01-06', views: 59, clicks: 19, socialClicks: 11 },
-    { date: '2024-01-07', views: 83, clicks: 31, socialClicks: 20 },
-  ],
-  linkAnalytics: [
-    {
-      id: '1',
-      title: 'My Website',
-      clicks: 342,
-      views: 1250,
-      ctr: 27.4,
-      trend: 'up',
-      trendPercentage: 12.5,
-      category: 'website',
-      lastClicked: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-    },
-    {
-      id: '2',
-      title: 'Latest Project',
-      clicks: 289,
-      views: 980,
-      ctr: 29.5,
-      trend: 'up',
-      trendPercentage: 8.3,
-      category: 'content',
-      lastClicked: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
-    },
-    {
-      id: '3',
-      title: 'Photography Portfolio',
-      clicks: 156,
-      views: 720,
-      ctr: 21.7,
-      trend: 'down',
-      trendPercentage: -3.2,
-      category: 'content',
-      lastClicked: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
-    },
-    {
-      id: '4',
-      title: 'Contact Me',
-      clicks: 134,
-      views: 560,
-      ctr: 23.9,
-      trend: 'up',
-      trendPercentage: 15.7,
-      category: 'contact',
-      lastClicked: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3 hours ago
-    },
-    {
-      id: '5',
-      title: 'My Music Playlist',
-      clicks: 89,
-      views: 450,
-      ctr: 19.8,
-      trend: 'stable',
-      trendPercentage: 0.5,
-      category: 'content',
-      lastClicked: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
-    },
-  ],
-  socialPlatformAnalytics: [
-    {
-      platform: 'Messages',
-      clicks: 89,
-      lastClicked: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
-      trend: 'up',
-      trendPercentage: 15.2,
-      category: 'messaging',
-    },
-    {
-      platform: 'Email',
-      clicks: 76,
-      lastClicked: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3 hours ago
-      trend: 'up',
-      trendPercentage: 8.7,
-      category: 'messaging',
-    },
-    {
-      platform: 'LinkedIn',
-      clicks: 64,
-      lastClicked: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
-      trend: 'up',
-      trendPercentage: 22.1,
-      category: 'professional',
-    },
-    {
-      platform: 'Telegram',
-      clicks: 52,
-      lastClicked: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
-      trend: 'stable',
-      trendPercentage: 2.3,
-      category: 'messaging',
-    },
-    {
-      platform: 'Instagram',
-      clicks: 48,
-      lastClicked: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
-      trend: 'down',
-      trendPercentage: -5.4,
-      category: 'social',
-    },
-    {
-      platform: 'Twitter',
-      clicks: 43,
-      lastClicked: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(), // 7 hours ago
-      trend: 'up',
-      trendPercentage: 12.8,
-      category: 'social',
-    },
-    {
-      platform: 'YouTube',
-      clicks: 38,
-      lastClicked: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
-      trend: 'stable',
-      trendPercentage: 1.2,
-      category: 'social',
-    },
-    {
-      platform: 'Facebook',
-      clicks: 26,
-      lastClicked: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
-      trend: 'down',
-      trendPercentage: -8.9,
-      category: 'social',
-    },
-  ],
-  deviceTypes: {
-    mobile: 1890,
-    desktop: 687,
-    tablet: 270,
-  },
-  countries: {
-    'United States': 998,
-    'United Kingdom': 512,
-    'Canada': 341,
-    'Australia': 285,
-    'Germany': 228,
-    'France': 199,
-    'Netherlands': 156,
-    'Sweden': 128,
-  },
-  referrers: {
-    'Direct': 1245,
-    'Google': 892,
-    'Twitter': 234,
-    'LinkedIn': 187,
-    'Facebook': 156,
-    'Instagram': 133,
-  },
-  totalSessions: 2847,
-  averageSessionDuration: 143000, // 2 minutes 23 seconds
-  bounceRate: 34.2,
-};
 
 const defaultAnalytics: AnalyticsData = {
   profileViews: 0,
@@ -374,49 +209,27 @@ export function useAnalytics() {
   // Initialize session tracking
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    
+
     const deviceType = getDeviceType();
     const country = getCountry();
     const referrer = getReferrer();
-    
-    setAnalytics(prev => {
-      // Ensure all required properties exist with fallbacks
-      const safeAnalytics = {
-        ...sampleAnalytics,
-        ...prev,
-        deviceTypes: prev?.deviceTypes || sampleAnalytics.deviceTypes,
-        countries: prev?.countries || sampleAnalytics.countries,
-        referrers: prev?.referrers || sampleAnalytics.referrers,
-        socialPlatformAnalytics: prev?.socialPlatformAnalytics || sampleAnalytics.socialPlatformAnalytics,
-      };
 
-      return {
-        ...safeAnalytics,
-        deviceTypes: {
-          ...safeAnalytics.deviceTypes,
-          [deviceType]: (safeAnalytics.deviceTypes[deviceType] || 0) + 1,
-        },
-        countries: {
-          ...safeAnalytics.countries,
-          [country]: (safeAnalytics.countries[country] || 0) + 1,
-        },
-        referrers: {
-          ...safeAnalytics.referrers,
-          [referrer]: (safeAnalytics.referrers[referrer] || 0) + 1,
-        },
-        totalSessions: safeAnalytics.totalSessions + 1,
-      };
+    setAnalytics(prev => {
+      const updatedAnalytics = { ...prev };
+      updatedAnalytics.deviceTypes[deviceType] = (updatedAnalytics.deviceTypes[deviceType] || 0) + 1;
+      updatedAnalytics.countries[country] = (updatedAnalytics.countries[country] || 0) + 1;
+      updatedAnalytics.referrers[referrer] = (updatedAnalytics.referrers[referrer] || 0) + 1;
+      updatedAnalytics.totalSessions += 1;
+      return updatedAnalytics;
     });
 
-    // Track session duration on page unload
     const handleBeforeUnload = () => {
       const sessionDuration = Date.now() - sessionStart;
       setAnalytics(prev => {
-        const safeAnalytics = { ...sampleAnalytics, ...prev };
-        const totalDuration = safeAnalytics.averageSessionDuration * (safeAnalytics.totalSessions - 1) + sessionDuration;
+        const totalDuration = prev.averageSessionDuration * (prev.totalSessions - 1) + sessionDuration;
         return {
-          ...safeAnalytics,
-          averageSessionDuration: safeAnalytics.totalSessions > 0 ? totalDuration / safeAnalytics.totalSessions : 0,
+          ...prev,
+          averageSessionDuration: prev.totalSessions > 0 ? totalDuration / prev.totalSessions : 0,
         };
       });
     };
@@ -429,7 +242,7 @@ export function useAnalytics() {
     const today = getTodayString();
     
     setAnalytics(prev => {
-      const safeAnalytics = { ...sampleAnalytics, ...prev };
+      const safeAnalytics = { ...defaultAnalytics, ...prev };
       const dailyViews = [...(safeAnalytics.dailyViews || [])];
       const todayIndex = dailyViews.findIndex(day => day.date === today);
       
@@ -459,7 +272,7 @@ export function useAnalytics() {
     const today = getTodayString();
     
     setAnalytics(prev => {
-      const safeAnalytics = { ...sampleAnalytics, ...prev };
+      const safeAnalytics = { ...defaultAnalytics, ...prev };
       const dailyViews = [...(safeAnalytics.dailyViews || [])];
       const todayIndex = dailyViews.findIndex(day => day.date === today);
       
@@ -527,7 +340,7 @@ export function useAnalytics() {
     const today = getTodayString();
     
     setAnalytics(prev => {
-      const safeAnalytics = { ...sampleAnalytics, ...prev };
+      const safeAnalytics = { ...defaultAnalytics, ...prev };
       const dailyViews = [...(safeAnalytics.dailyViews || [])];
       const todayIndex = dailyViews.findIndex(day => day.date === today);
       
@@ -588,7 +401,7 @@ export function useAnalytics() {
 
   const trackLinkView = useCallback((linkId: string, linkTitle: string, linkUrl: string) => {
     setAnalytics(prev => {
-      const safeAnalytics = { ...sampleAnalytics, ...prev };
+      const safeAnalytics = { ...defaultAnalytics, ...prev };
       let updatedLinkAnalytics = [...(safeAnalytics.linkAnalytics || [])];
       const existingLinkIndex = updatedLinkAnalytics.findIndex(link => link.id === linkId);
       

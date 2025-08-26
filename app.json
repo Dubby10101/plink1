@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "bolt-expo-nativewind",
-    "slug": "bolt-expo-nativewind",
+    "name": "Plink",
+    "slug": "plink",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,12 +9,16 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hitter00.boltexponativewind",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/plink_favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -36,6 +40,9 @@
       "eas": {
         "projectId": "148d9ca5-c65d-4bbf-a609-20edfa2ddbc6"
       }
+    },
+    "android": {
+      "package": "com.hitter00.boltexponativewind"
     }
   }
 }

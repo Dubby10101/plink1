@@ -13,7 +13,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bell, Shield, Share2, CircleHelp as HelpCircle, LogOut, ChevronRight, Moon, Globe, Lock, Download, Trash2, Check, CircleCheck as CheckCircle, CircleAlert as AlertCircle, X, Mail, MessageSquare } from 'lucide-react-native';
+import { Bell, Shield, Share2, CircleHelp as HelpCircle, LogOut, ChevronRight, Moon, Globe, Lock, Download, Trash2, Check, CircleCheck as CheckCircle, CircleAlert as AlertCircle, X, Mail, MessageSquare, Users } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useStorage } from '@/hooks/useStorage';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -420,6 +420,12 @@ export default function SettingsScreen() {
        onHide={() => setSettingsMessage(null)}
       />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <View style={styles.topSection}>
+          <TouchableOpacity style={styles.communityButton} onPress={() => Linking.openURL('https://discord.gg/your-invite-link')}>
+            <Users size={20} color="#FFFFFF" strokeWidth={2} />
+            <Text style={styles.communityButtonText}>{t('settings.joinCommunity')}</Text>
+          </TouchableOpacity>
+        </View>
         {/* Settings Message */}
         {settingsMessage && (
           <View style={[
@@ -676,6 +682,24 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+  },
+  topSection: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  communityButton: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  communityButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: 'Inter-Bold',
   },
 
   // Settings Message

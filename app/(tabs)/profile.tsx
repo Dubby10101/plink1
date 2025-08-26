@@ -11,6 +11,7 @@ import {
   Platform,
   Modal,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Pen, Save, Camera, Mail, MapPin, Calendar, Share2, Plus, Trash2, Upload, X, Palette, Image as ImageIcon, UserCircle2
@@ -64,79 +65,6 @@ interface ProfileData {
   socialLinks: SocialLink[];
   socialMediaLinks: SocialMediaLink[];
 }
-
-const defaultProfile: ProfileData = {
-  name: 'Alex Johnson',
-  bio: 'Content Creator & Developer',
-  subtitle: 'Building amazing digital experiences ✨',
-  email: 'alex.johnson@example.com',
-  location: 'San Francisco, CA',
-  joined: 'January 2022',
-  avatarUrl: 'https://images.pexels.com/photos/1559486/pexels-photo-1559486.jpeg?auto=compress&cs=tinysrgb&w=200',
-  backgroundUrl: 'https://images.pexels.com/photos/1054218/pexels-photo-1054218.jpeg?auto=compress&cs=tinysrgb&w=800',
-  linksBackgroundType: 'color',
-  linksBackgroundColor: '#FFFFFF',
-  linksBackgroundImage: '',
-  selectedColorTheme: 'default',
-  socialLinks: [
-    {
-      id: '1',
-      title: 'My Website',
-      url: 'https://yourwebsite.com',
-      isVisible: true,
-    },
-    {
-      id: '2',
-      title: 'Latest Project',
-      url: 'https://github.com/yourusername',
-      isVisible: true,
-    },
-    {
-      id: '3',
-      title: 'Photography Portfolio',
-      url: 'https://yourportfolio.com',
-      isVisible: true,
-    },
-    {
-      id: '4',
-      title: 'Contact Me',
-      url: 'mailto:your.email@example.com',
-      isVisible: true,
-    },
-    {
-      id: '5',
-      title: 'My Music Playlist',
-      url: 'https://open.spotify.com/playlist/yourplaylist',
-      isVisible: true,
-    },
-  ],
-  socialMediaLinks: [
-    {
-      id: '1',
-      platform: 'Messages',
-      url: 'sms:+1234567890',
-      isVisible: true,
-    },
-    {
-      id: '2',
-      platform: 'Email',
-      url: 'mailto:alex.johnson@example.com',
-      isVisible: true,
-    },
-    {
-      id: '3',
-      platform: 'Telegram',
-      url: 'https://t.me/yourusername',
-      isVisible: true,
-    },
-    {
-      id: '4',
-      platform: 'LinkedIn',
-      url: 'https://linkedin.com/in/yourusername',
-      isVisible: true,
-    },
-  ],
-};
 
 // Curated background options from Pexels
 const backgroundOptions = [
@@ -370,28 +298,41 @@ export default function ProfileScreen() {
   const { t } = useLanguage();
 
   const handleSave = async () => {
-    await setProfile(profile);
+    if (profile) {
+      await setProfile(profile);
+    }
     setIsEditing(false);
     setShowBackgroundSelector(false);
     setShowColorSelector(false);
     setShowLinksBackgroundSelector(false);
     
-    // Show success notification
     setShowSuccessNotification(true);
   };
 
-  const handleEditPhoto = () => {
-    const options = [
-      { text: t('profile.camera'), onPress: () => console.log('Camera pressed') },
-      { text: t('profile.gallery'), onPress: () => console.log('Gallery pressed') },
-      { text: t('profile.cancel'), style: 'cancel' as const },
-    ];
+  const handleImagePick = async (type: 'avatar' | 'hero' | 'links') => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: type === 'avatar' ? [1, 1] : [16, 9],
+      quality: 1,
+    });
 
-    if (Platform.OS === 'web') {
-      // For web, we'll just show an alert
-      alert(t('profile.photoEdit'));
-    } else {
-      Alert.alert(t('profile.changePhoto'), 'Choose an option', options);
+    if (!result.canceled) {
+      if (profile) {
+        if (type === 'avatar') {
+          setProfile({ ...profile, avatarUrl: result.assets[0].uri });
+        } else if (type === 'hero') {
+          setProfile({ ...profile, backgroundUrl: result.assets[0].uri });
+          setShowBackgroundSelector(false);
+        } else {
+          setProfile({ ...profile, linksBackgroundImage: result.assets[0].uri, linksBackgroundType: 'image' });
+          setShowLinksBackgroundSelector(false);
+        }
+      }
+      
+      setTimeout(() => {
+        setShowSuccessNotification(true);
+      }, 500);
     }
   };
 
@@ -408,34 +349,44 @@ export default function ProfileScreen() {
   };
 
   const selectBackground = (backgroundUrl: string) => {
-    setProfile({ ...profile, backgroundUrl });
+    if (profile) {
+      setProfile({ ...profile, backgroundUrl });
+    }
     setShowBackgroundSelector(false);
   };
 
   const selectColorTheme = (themeId: string) => {
-    setProfile({ ...profile, selectedColorTheme: themeId });
+    if (profile) {
+      setProfile({ ...profile, selectedColorTheme: themeId });
+    }
     setShowColorSelector(false);
   };
 
   const selectLinksBackgroundColor = (color: string) => {
-    setProfile({ 
-      ...profile, 
-      linksBackgroundType: 'color',
-      linksBackgroundColor: color,
-      linksBackgroundImage: ''
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        linksBackgroundType: 'color',
+        linksBackgroundColor: color,
+        linksBackgroundImage: '',
+      });
+    }
   };
 
   const selectLinksBackgroundImage = (imageUrl: string) => {
-    setProfile({ 
-      ...profile, 
-      linksBackgroundType: 'image',
-      linksBackgroundImage: imageUrl,
-      linksBackgroundColor: '#FFFFFF'
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        linksBackgroundType: 'image',
+        linksBackgroundImage: imageUrl,
+        linksBackgroundColor: '#FFFFFF'
+      });
+    }
   };
 
   const handleShare = async () => {
+    if (!profile) return;
+
     try {
       if (Platform.OS === 'web') {
         if (navigator.share) {
@@ -446,18 +397,14 @@ export default function ProfileScreen() {
               url: `${window.location.origin}/p/${profile.username}`,
             });
           } catch (shareError) {
-            // If Web Share API fails (permission denied, user cancellation, etc.)
-            // Fall back to clipboard copy
             await navigator.clipboard.writeText(`${window.location.origin}/p/${profile.username}`);
             alert(t('profile.linkCopied'));
           }
         } else {
-          // Fallback for browsers without Web Share API
           await navigator.clipboard.writeText(`${window.location.origin}/p/${profile.username}`);
           alert(t('profile.linkCopied'));
         }
       } else {
-        // Mobile sharing would use React Native's Share API
         console.log('Share profile on mobile');
       }
     } catch (error) {
@@ -472,10 +419,12 @@ export default function ProfileScreen() {
       url: 'https://example.com',
       isVisible: true,
     };
-    setProfile({
-      ...profile,
-      socialLinks: [...(profile.socialLinks || []), newLink],
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialLinks: [...(profile.socialLinks || []), newLink],
+      });
+    }
   };
 
   const addNewSocialMediaLink = (platform: string) => {
@@ -485,48 +434,58 @@ export default function ProfileScreen() {
       url: '',
       isVisible: true,
     };
-    setProfile({
-      ...profile,
-      socialMediaLinks: [...(profile.socialMediaLinks || []), newLink],
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialMediaLinks: [...(profile.socialMediaLinks || []), newLink],
+      });
+    }
     setShowSocialMediaModal(false);
   };
 
   const updateSocialLink = (id: string, field: keyof SocialLink, value: string | boolean) => {
-    setProfile({
-      ...profile,
-      socialLinks: (profile.socialLinks || []).map(link =>
-        link.id === id ? { ...link, [field]: value } : link
-      ),
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialLinks: (profile.socialLinks || []).map(link =>
+          link.id === id ? { ...link, [field]: value } : link
+        ),
+      });
+    }
   };
 
   const updateSocialMediaLink = (id: string, field: keyof SocialMediaLink, value: string | boolean) => {
-    setProfile({
-      ...profile,
-      socialMediaLinks: (profile.socialMediaLinks || []).map(link =>
-        link.id === id ? { ...link, [field]: value } : link
-      ),
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialMediaLinks: (profile.socialMediaLinks || []).map(link =>
+          link.id === id ? { ...link, [field]: value } : link
+        ),
+      });
+    }
   };
 
   const removeSocialLink = (id: string) => {
-    setProfile({
-      ...profile,
-      socialLinks: (profile.socialLinks || []).filter(link => link.id !== id),
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialLinks: (profile.socialLinks || []).filter(link => link.id !== id),
+      });
+    }
   };
 
   const removeSocialMediaLink = (id: string) => {
-    setProfile({
-      ...profile,
-      socialMediaLinks: (profile.socialMediaLinks || []).filter(link => link.id !== id),
-    });
+    if (profile) {
+      setProfile({
+        ...profile,
+        socialMediaLinks: (profile.socialMediaLinks || []).filter(link => link.id !== id),
+      });
+    }
   };
 
   const styles = createStyles(theme);
 
-  if (isLoading) {
+  if (isLoading || !profile) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
@@ -536,7 +495,6 @@ export default function ProfileScreen() {
     );
   }
 
-  // Links Background Selector Modal
   if (showLinksBackgroundSelector) {
     return (
       <SafeAreaView style={styles.container}>
@@ -557,7 +515,6 @@ export default function ProfileScreen() {
         </View>
 
         <ScrollView style={styles.backgroundScrollView} showsVerticalScrollIndicator={false}>
-          {/* Background Colors Section */}
           <View style={styles.sectionContainer}>
             <Text style={styles.sectionTitle}>Background Colors</Text>
             <View style={styles.colorGrid}>
@@ -593,7 +550,6 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          {/* Background Images Section */}
           <View style={styles.sectionContainer}>
             <Text style={styles.sectionTitle}>Background Images</Text>
             <View style={styles.backgroundGrid}>
@@ -632,7 +588,7 @@ export default function ProfileScreen() {
           
           <View style={styles.customUploadSection}>
             <Text style={styles.customUploadTitle}>Custom Background</Text>
-            <TouchableOpacity style={styles.customUploadButton}>
+            <TouchableOpacity style={styles.customUploadButton} onPress={() => handleImagePick('links')}>
               <Upload size={20} color={theme.colors.primary} strokeWidth={2} />
               <Text style={styles.customUploadText}>Upload Custom Image</Text>
             </TouchableOpacity>
@@ -670,7 +626,6 @@ export default function ProfileScreen() {
                 activeOpacity={0.8}
               >
                 <View style={styles.colorThemePreview}>
-                  {/* Mini link card preview */}
                   <View style={[
                     styles.miniLinkCard,
                     { 
@@ -742,10 +697,15 @@ export default function ProfileScreen() {
             <X size={20} color={theme.colors.text} strokeWidth={2} />
           </TouchableOpacity>
           <Text style={styles.backgroundSelectorTitle}>{t('profile.selectBackground')}</Text>
-          <View style={styles.closeButton} />
-        </View>
+         <TouchableOpacity
+           style={styles.saveButton}
+           onPress={() => setShowBackgroundSelector(false)}
+         >
+           <Save size={20} color="#FFFFFF" strokeWidth={2} />
+         </TouchableOpacity>
+       </View>
 
-        <ScrollView style={styles.backgroundScrollView} showsVerticalScrollIndicator={false}>
+       <ScrollView style={styles.backgroundScrollView} showsVerticalScrollIndicator={false}>
           <View style={styles.backgroundGrid}>
             {backgroundOptions.map((bg) => (
               <TouchableOpacity
@@ -778,7 +738,7 @@ export default function ProfileScreen() {
           
           <View style={styles.customUploadSection}>
             <Text style={styles.customUploadTitle}>{t('profile.customBackground')}</Text>
-            <TouchableOpacity style={styles.customUploadButton}>
+            <TouchableOpacity style={styles.customUploadButton} onPress={() => handleImagePick('hero')}>
               <Upload size={20} color={theme.colors.primary} strokeWidth={2} />
               <Text style={styles.customUploadText}>{t('profile.uploadCustom')}</Text>
             </TouchableOpacity>
@@ -821,7 +781,6 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.profileSection}>
-          {/* Background Image */}
           <View style={styles.backgroundContainer}>
             {profile.backgroundUrl ? (
               <Image
@@ -841,7 +800,7 @@ export default function ProfileScreen() {
             )}
           </View>
 
-          <TouchableOpacity style={styles.avatarContainer} onPress={handleEditPhoto}>
+          <TouchableOpacity style={styles.avatarContainer} onPress={() => handleImagePick('avatar')}>
             {profile.avatarUrl ? (
               <Image
                 source={{ uri: profile.avatarUrl }}
@@ -866,7 +825,7 @@ export default function ProfileScreen() {
                 <TextInput
                   style={styles.textInput}
                   value={profile.name}
-                  onChangeText={(text) => setProfile({ ...profile, name: text })}
+                  onChangeText={(text) => profile && setProfile({ ...profile, name: text })}
                   placeholder={t('profile.enterName')}
                   placeholderTextColor={theme.colors.textTertiary}
                 />
@@ -877,7 +836,7 @@ export default function ProfileScreen() {
                 <TextInput
                   style={styles.textInput}
                   value={profile.bio}
-                  onChangeText={(text) => setProfile({ ...profile, bio: text })}
+                  onChangeText={(text) => profile && setProfile({ ...profile, bio: text })}
                   placeholder={t('profile.enterBio')}
                   placeholderTextColor={theme.colors.textTertiary}
                 />
@@ -888,7 +847,7 @@ export default function ProfileScreen() {
                 <TextInput
                   style={styles.textInput}
                   value={profile.subtitle}
-                  onChangeText={(text) => setProfile({ ...profile, subtitle: text })}
+                  onChangeText={(text) => profile && setProfile({ ...profile, subtitle: text })}
                   placeholder={t('profile.enterSubtitle')}
                   placeholderTextColor={theme.colors.textTertiary}
                   multiline
@@ -900,7 +859,7 @@ export default function ProfileScreen() {
                 <TextInput
                   style={styles.textInput}
                   value={profile.email}
-                  onChangeText={(text) => setProfile({ ...profile, email: text })}
+                  onChangeText={(text) => profile && setProfile({ ...profile, email: text })}
                   placeholder={t('profile.enterEmail')}
                   placeholderTextColor={theme.colors.textTertiary}
                   keyboardType="email-address"
@@ -912,7 +871,7 @@ export default function ProfileScreen() {
                 <TextInput
                   style={styles.textInput}
                   value={profile.location}
-                  onChangeText={(text) => setProfile({ ...profile, location: text })}
+                  onChangeText={(text) => profile && setProfile({ ...profile, location: text })}
                   placeholder={t('profile.enterLocation')}
                   placeholderTextColor={theme.colors.textTertiary}
                 />
@@ -927,9 +886,36 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        {/* Customization Section */}
+        <View style={styles.detailsSection}>
+          <Text style={styles.sectionTitle}>{t('profile.details')}</Text>
+          
+          <View style={styles.detailItem}>
+            <Mail size={20} color={theme.colors.textSecondary} strokeWidth={2} />
+            <View style={styles.detailContent}>
+              <Text style={styles.detailLabel}>{t('profile.email')}</Text>
+              <Text style={styles.detailValue}>{profile.email}</Text>
+            </View>
+          </View>
+
+          <View style={styles.detailItem}>
+            <MapPin size={20} color={theme.colors.textSecondary} strokeWidth={2} />
+            <View style={styles.detailContent}>
+              <Text style={styles.detailLabel}>{t('profile.location')}</Text>
+              <Text style={styles.detailValue}>{profile.location}</Text>
+            </View>
+          </View>
+
+          <View style={styles.detailItem}>
+            <Calendar size={20} color={theme.colors.textSecondary} strokeWidth={2} />
+            <View style={styles.detailContent}>
+              <Text style={styles.detailLabel}>{t('profile.joined')}</Text>
+              <Text style={styles.detailValue}>{profile.joined}</Text>
+            </View>
+          </View>
+        </View>
+
         <View style={styles.customizationSection}>
-          <Text style={styles.sectionTitle}>Customization</Text>
+          <Text style={styles.sectionTitle}>{t('profile.customization')}</Text>
           
           <View style={styles.customizationGrid}>
             <TouchableOpacity
@@ -940,8 +926,8 @@ export default function ProfileScreen() {
                 <Camera size={24} color={theme.colors.primary} strokeWidth={2} />
               </View>
               <View style={styles.customizationContent}>
-                <Text style={styles.customizationTitle}>Background</Text>
-                <Text style={styles.customizationSubtitle}>Change hero image</Text>
+                <Text style={styles.customizationTitle}>{t('profile.background')}</Text>
+                <Text style={styles.customizationSubtitle}>{t('profile.changeHeroImage')}</Text>
               </View>
             </TouchableOpacity>
 
@@ -953,8 +939,8 @@ export default function ProfileScreen() {
                 <ImageIcon size={24} color={theme.colors.primary} strokeWidth={2} />
               </View>
               <View style={styles.customizationContent}>
-                <Text style={styles.customizationTitle}>Links Background</Text>
-                <Text style={styles.customizationSubtitle}>Customize links section</Text>
+                <Text style={styles.customizationTitle}>{t('profile.linksBackground')}</Text>
+                <Text style={styles.customizationSubtitle}>{t('profile.customizeLinks')}</Text>
               </View>
             </TouchableOpacity>
 
@@ -966,20 +952,18 @@ export default function ProfileScreen() {
                 <Palette size={24} color={theme.colors.primary} strokeWidth={2} />
               </View>
               <View style={styles.customizationContent}>
-                <Text style={styles.customizationTitle}>Link Colors</Text>
-                <Text style={styles.customizationSubtitle}>Customize appearance</Text>
+                <Text style={styles.customizationTitle}>{t('profile.linkColors')}</Text>
+                <Text style={styles.customizationSubtitle}>{t('profile.customizeAppearance')}</Text>
               </View>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Social Links Section */}
         <View style={styles.linksSection}>
           <View style={styles.linksSectionHeader}>
             <Text style={styles.sectionTitle}>{t('profile.socialLinks')}</Text>
           </View>
           
-          {/* Tab Selector for Links */}
           <View style={styles.tabContainer}>
             <TouchableOpacity
               style={[
@@ -992,7 +976,7 @@ export default function ProfileScreen() {
                 styles.tabText,
                 activeLinksTab === 'social' && styles.tabTextActive,
               ]}>
-                Social Links
+                {t('profile.socialLinks')}
               </Text>
             </TouchableOpacity>
             
@@ -1007,12 +991,11 @@ export default function ProfileScreen() {
                 styles.tabText,
                 activeLinksTab === 'media' && styles.tabTextActive,
               ]}>
-                Social Media
+                {t('profile.socialMedia')}
               </Text>
             </TouchableOpacity>
           </View>
 
-          {/* Add Button */}
           {isEditing && (
             <View style={styles.addButtonContainer}>
               <TouchableOpacity
@@ -1021,16 +1004,14 @@ export default function ProfileScreen() {
               >
                 <Plus size={20} color={theme.colors.primary} strokeWidth={2} />
                 <Text style={styles.addButtonText}>
-                  Add {activeLinksTab === 'social' ? 'Social Link' : 'Social Media'}
+                  {t('profile.addSocialLink')}
                 </Text>
               </TouchableOpacity>
             </View>
           )}
           
-          {/* Links Content */}
           <View style={styles.linksContainer}>
             {activeLinksTab === 'social' ? (
-              // Social Links
               (profile.socialLinks || []).map((link) => (
                 <View key={link.id} style={styles.linkItem}>
                   {isEditing ? (
@@ -1087,7 +1068,6 @@ export default function ProfileScreen() {
                 </View>
               ))
             ) : (
-              // Social Media Links
               (profile.socialMediaLinks || []).map((link) => (
                 <View key={link.id} style={styles.linkItem}>
                   {isEditing ? (
@@ -1096,7 +1076,6 @@ export default function ProfileScreen() {
                         <TouchableOpacity
                           style={[styles.textInput, styles.linkTitleInput, styles.platformButton]}
                           onPress={() => {
-                            // Open a modal to select a platform
                             Alert.alert(
                               'Select a Platform',
                               '',
@@ -1157,33 +1136,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        <View style={styles.detailsSection}>
-          <Text style={styles.sectionTitle}>{t('profile.details')}</Text>
-          
-          <View style={styles.detailItem}>
-            <Mail size={20} color={theme.colors.textSecondary} strokeWidth={2} />
-            <View style={styles.detailContent}>
-              <Text style={styles.detailLabel}>{t('profile.email')}</Text>
-              <Text style={styles.detailValue}>{profile.email}</Text>
-            </View>
-          </View>
-
-          <View style={styles.detailItem}>
-            <MapPin size={20} color={theme.colors.textSecondary} strokeWidth={2} />
-            <View style={styles.detailContent}>
-              <Text style={styles.detailLabel}>{t('profile.location')}</Text>
-              <Text style={styles.detailValue}>{profile.location}</Text>
-            </View>
-          </View>
-
-          <View style={styles.detailItem}>
-            <Calendar size={20} color={theme.colors.textSecondary} strokeWidth={2} />
-            <View style={styles.detailContent}>
-              <Text style={styles.detailLabel}>{t('profile.joined')}</Text>
-              <Text style={styles.detailValue}>{profile.joined}</Text>
-            </View>
-          </View>
-        </View>
 
         <View style={styles.statsSection}>
           <Text style={styles.sectionTitle}>{t('profile.statistics')}</Text>
@@ -1659,7 +1611,6 @@ const createStyles = (theme: any) => StyleSheet.create({
     backgroundColor: theme.colors.border,
     marginHorizontal: 16,
   },
-  // Background Selector Styles
   backgroundSelectorHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1705,7 +1656,6 @@ const createStyles = (theme: any) => StyleSheet.create({
     color: theme.colors.text,
     marginBottom: 16,
   },
-  // Color Grid Styles
   colorGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1777,13 +1727,13 @@ const createStyles = (theme: any) => StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    paddingVertical: 6,
+    paddingVertical: 12,
     paddingHorizontal: 8,
   },
   backgroundName: {
     fontSize: 12,
     fontFamily: 'Inter-Medium',
-    color: theme.colors.text,
+    color: '#000000',
     textAlign: 'center',
   },
   selectedIndicator: {
@@ -1841,7 +1791,6 @@ const createStyles = (theme: any) => StyleSheet.create({
     textAlign: 'center',
     lineHeight: 16,
   },
-  // Color Theme Selector Styles
   colorThemeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -523,7 +523,7 @@ export default function AnalyticsScreen() {
                         style={[
                           styles.deviceStatFill, 
                           { 
-                            width: `${percentage}%`,
+                            width: percentage,
                             backgroundColor: device === 'mobile' ? theme.colors.primary : 
                                            device === 'desktop' ? theme.colors.success : theme.colors.accent
                           }
@@ -945,7 +945,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
-    width: (width - 56) / 2,
+    flex: 1,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,

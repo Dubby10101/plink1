@@ -11,9 +11,9 @@ import {
   Dimensions,
   Modal,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as ImagePicker from 'expo-image-picker';
 import {
   Camera,
   Settings,
@@ -37,6 +37,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { availableSocialMedia } from '@/constants/socials';
+import PublicProfile from '@/components/PublicProfile';
+import SuccessNotification from '@/components/SuccessNotification';
 
 const { width } = Dimensions.get('window');
 
@@ -88,97 +90,6 @@ interface ProfileData {
   socialLinks: SocialLink[];
   socialMediaLinks: SocialMediaLink[];
 }
-
-const defaultProfile: ProfileData = {
-  name: 'Alex Johnson',
-  bio: 'Content Creator & Developer',
-  subtitle: 'Building amazing digital experiences ✨',
-  email: 'alex.johnson@example.com',
-  location: 'San Francisco, CA',
-  joined: 'January 2022',
-  avatarUrl: 'https://images.pexels.com/photos/1559486/pexels-photo-1559486.jpeg?auto=compress&cs=tinysrgb&w=200',
-  backgroundUrl: 'https://images.pexels.com/photos/1054218/pexels-photo-1054218.jpeg?auto=compress&cs=tinysrgb&w=800',
-  linksBackgroundType: 'color',
-  linksBackgroundColor: '#FFFFFF',
-  linksBackgroundImage: '',
-  selectedColorTheme: 'default',
-  socialLinks: [
-    {
-      id: '1',
-      title: 'My Website',
-      url: 'https://yourwebsite.com',
-      isVisible: true,
-    },
-    {
-      id: '2',
-      title: 'Latest Project',
-      url: 'https://github.com/yourusername',
-      isVisible: true,
-    },
-    {
-      id: '3',
-      title: 'Photography Portfolio',
-      url: 'https://yourportfolio.com',
-      isVisible: true,
-    },
-    {
-      id: '4',
-      title: 'Contact Me',
-      url: 'mailto:your.email@example.com',
-      isVisible: true,
-    },
-    {
-      id: '5',
-      title: 'My Music Playlist',
-      url: 'https://open.spotify.com/playlist/yourplaylist',
-      isVisible: true,
-    },
-    {
-      id: '6',
-      title: 'TikTok',
-      url: 'https://tiktok.com/@yourusername',
-      isVisible: true,
-    },
-    {
-      id: '7',
-      title: 'YouTube Channel',
-      url: 'https://youtube.com/c/yourchannel',
-      isVisible: true,
-    },
-    {
-      id: '8',
-      title: 'Blog',
-      url: 'https://yourblog.com',
-      isVisible: true,
-    },
-  ],
-  socialMediaLinks: [
-    {
-      id: '1',
-      platform: 'Messages',
-      url: 'sms:+1234567890',
-      isVisible: true,
-    },
-    {
-      id: '2',
-      platform: 'Email',
-      url: 'mailto:alex.johnson@example.com',
-      isVisible: true,
-    },
-    {
-      id: '3',
-      platform: 'Telegram',
-      url: 'https://t.me/yourusername',
-      isVisible: true,
-    },
-    {
-      id: '4',
-      platform: 'LinkedIn',
-      url: 'https://linkedin.com/in/yourusername',
-      isVisible: true,
-    },
-  ],
-};
 
 // Curated background options from Pexels
 const backgroundOptions = [
@@ -398,50 +309,21 @@ const colorThemes = [
   },
 ];
 
-// Quick color selection palette
-const quickColors = [
-  '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD',
-  '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9', '#F8C471', '#82E0AA',
-  '#F1948A', '#85C1E9', '#F4D03F', '#A569BD', '#5DADE2', '#58D68D',
-  '#EC7063', '#3498DB', '#E74C3C', '#9B59B6', '#1ABC9C', '#F39C12',
-  '#2ECC71', '#E67E22', '#8E44AD', '#16A085', '#D35400', '#27AE60',
-  '#2980B9', '#C0392B', '#7F8C8D', '#34495E', '#95A5A6', '#BDC3C7',
-  '#ECF0F1', '#2C3E50', '#E8DAEF', '#D5DBDB', '#FADBD8', '#D1F2EB'
-];
-
-const getIconForLink = (title: string) => {
-  const lowerTitle = title.toLowerCase();
-  const iconColor = '#666666'; // Always use consistent gray for icons
-  
-  if (lowerTitle.includes('website') || lowerTitle.includes('site')) {
-    return <Globe size={20} color={iconColor} strokeWidth={2} />;
-  }
-  if (lowerTitle.includes('project') || lowerTitle.includes('github')) {
-    return <Github size={20} color={iconColor} strokeWidth={2} />;
-  }
-  if (lowerTitle.includes('portfolio') || lowerTitle.includes('photo')) {
-    return <Camera size={20} color={iconColor} strokeWidth={2} />;
-  }
-  if (lowerTitle.includes('contact') || lowerTitle.includes('email')) {
-    return <Mail size={20} color={iconColor} strokeWidth={2} />;
-  }
-  if (lowerTitle.includes('music') || lowerTitle.includes('playlist')) {
-    return <Music size={20} color={iconColor} strokeWidth={2} />;
-  }
-  return <Globe size={20} color={iconColor} strokeWidth={2} />;
-};
-
-import PublicProfile from '@/components/PublicProfile';
-
 export default function LinksScreen() {
   const { profile, setProfile, isLoading } = useProfile();
   const [showCustomization, setShowCustomization] = useState(false);
   const [showBackgroundSelector, setShowBackgroundSelector] = useState(false);
   const [showColorSelector, setShowColorSelector] = useState(false);
   const [showLinksBackgroundSelector, setShowLinksBackgroundSelector] = useState(false);
+  const [showSuccessNotification, setShowSuccessNotification] = useState(false);
   const { t } = useLanguage();
   const { theme } = useTheme();
   const styles = createStyles(theme);
+
+  if (!profile) {
+    return null;
+  }
+  const selectedTheme = colorThemes.find(t => t.id === profile.selectedColorTheme) || colorThemes[0];
 
   const handleImagePick = async (type: 'hero' | 'links') => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -454,13 +336,17 @@ export default function LinksScreen() {
     if (!result.canceled) {
       if (type === 'hero') {
         setProfile({ ...profile, backgroundUrl: result.assets[0].uri });
+        setShowBackgroundSelector(false);
       } else {
         setProfile({ ...profile, linksBackgroundImage: result.assets[0].uri, linksBackgroundType: 'image' });
+        setShowLinksBackgroundSelector(false);
       }
+      
+      setTimeout(() => {
+        setShowSuccessNotification(true);
+      }, 500);
     }
   };
-
-  const selectedTheme = colorThemes.find(t => t.id === profile.selectedColorTheme) || colorThemes[0];
 
   const handleShare = async () => {
     try {
@@ -499,6 +385,11 @@ export default function LinksScreen() {
 
   return (
     <View style={styles.container}>
+      <SuccessNotification
+        visible={showSuccessNotification}
+        message="Image uploaded successfully!"
+        onHide={() => setShowSuccessNotification(false)}
+      />
       <PublicProfile
         profile={profile}
         onSettingsPress={() => setShowCustomization(true)}
@@ -516,7 +407,7 @@ export default function LinksScreen() {
             activeOpacity={0.8}
           >
             <Camera size={18} color="#1A1A1A" strokeWidth={2} />
-            <Text style={styles.customizationText}>Hero Background</Text>
+            <Text style={styles.customizationText}>{t('home.heroBackground')}</Text>
           </TouchableOpacity>
           
           <View style={styles.customizationDivider} />
@@ -530,7 +421,7 @@ export default function LinksScreen() {
             activeOpacity={0.8}
           >
             <ImageIcon size={18} color="#1A1A1A" strokeWidth={2} />
-            <Text style={styles.customizationText}>Links Background</Text>
+            <Text style={styles.customizationText}>{t('home.linksBackground')}</Text>
           </TouchableOpacity>
           
           <View style={styles.customizationDivider} />
@@ -544,7 +435,7 @@ export default function LinksScreen() {
             activeOpacity={0.8}
           >
             <Palette size={18} color="#1A1A1A" strokeWidth={2} />
-            <Text style={styles.customizationText}>Link Colors</Text>
+            <Text style={styles.customizationText}>{t('home.linkColors')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -591,10 +482,17 @@ export default function LinksScreen() {
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.customUploadButton} onPress={() => handleImagePick('hero')}>
-              <Upload size={18} color="#1A1A1A" />
-              <Text style={styles.customUploadText}>Upload Image</Text>
-            </TouchableOpacity>
+            <View style={styles.customUploadSection}>
+              <Text style={styles.customUploadTitle}>Custom Background</Text>
+              <TouchableOpacity
+                style={styles.customUploadButton}
+                onPress={() => handleImagePick('hero')}
+              >
+                <Upload size={20} color="#007AFF" strokeWidth={2} />
+                <Text style={styles.customUploadText}>Upload Custom Image</Text>
+              </TouchableOpacity>
+              <Text style={styles.customUploadNote}>Upload your own background image for the hero section</Text>
+            </View>
           </ScrollView>
         </SafeAreaView>
       </Modal>
@@ -647,10 +545,17 @@ export default function LinksScreen() {
                   </TouchableOpacity>
                 ))}
               </View>
-              <TouchableOpacity style={styles.customUploadButton} onPress={() => handleImagePick('links')}>
-                <Upload size={18} color="#1A1A1A" />
-                <Text style={styles.customUploadText}>Upload Image</Text>
-              </TouchableOpacity>
+              <View style={styles.customUploadSection}>
+                <Text style={styles.customUploadTitle}>Custom Background</Text>
+                <TouchableOpacity
+                  style={styles.customUploadButton}
+                  onPress={() => handleImagePick('links')}
+                >
+                  <Upload size={20} color="#007AFF" strokeWidth={2} />
+                  <Text style={styles.customUploadText}>Upload Custom Image</Text>
+                </TouchableOpacity>
+                <Text style={styles.customUploadNote}>Upload your own background image for the links section</Text>
+              </View>
             </View>
             <View style={styles.sectionContainer}>
               <Text style={styles.sectionTitle}>Color Background</Text>
@@ -1043,6 +948,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
+    padding: 16,
   },
   backgroundOption: {
     width: '47%',

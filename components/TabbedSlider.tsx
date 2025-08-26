@@ -61,7 +61,7 @@ export default function TabbedSlider({
 
   // Determine the appropriate text color based on active color
   const dynamicActiveTextColor = getContrastingTextColor(activeColor);
-  const dynamicInactiveTextColor = inactiveColor || '#1A1A1A';
+  const dynamicInactiveTextColor = inactiveColor || getContrastingTextColor(backgroundColor);
 
   const handleTabPress = (index: number) => {
     setActiveTab(index);

@@ -32,22 +32,17 @@ export function useStorage<T>(key: string, initialValue: T) {
 
   const setValue = useCallback(async (value: T | ((val: T) => T)) => {
     try {
-      setStoredValue(currentValue => {
-        const valueToStore = value instanceof Function ? value(currentValue) : value;
-        
-        // Store the value asynchronously
-        if (Platform.OS === 'web') {
-          localStorage.setItem(key, JSON.stringify(valueToStore));
-        }
-        // For mobile:
-        // AsyncStorage.setItem(key, JSON.stringify(valueToStore));
-        
-        return valueToStore;
-      });
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      if (Platform.OS === 'web') {
+        localStorage.setItem(key, JSON.stringify(valueToStore));
+      }
+      // For mobile:
+      // await AsyncStorage.setItem(key, JSON.stringify(valueToStore));
     } catch (error) {
       console.error('Error saving value:', error);
     }
-  }, [key]);
+  }, [key, storedValue]);
 
   return [storedValue, setValue, isLoading] as const;
 }

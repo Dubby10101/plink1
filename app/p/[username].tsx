@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import PublicProfile from '@/components/PublicProfile';
+import { AuthProvider } from '@/contexts/AuthContext';
 
 interface ProfileData {
   username: string;
@@ -94,7 +95,11 @@ export default function PublicProfileScreen() {
     );
   }
 
-  return <PublicProfile profile={profile} isPublicView={true} />;
+  return (
+    <AuthProvider>
+      <PublicProfile profile={profile} isPublicView={true} />
+    </AuthProvider>
+  );
 }
 
 const styles = StyleSheet.create({

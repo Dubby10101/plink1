@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
+import { NotificationProvider } from '@/contexts/NotificationContext';
 import { useAuth } from '@/hooks/useAuth';
 
 SplashScreen.preventAutoHideAsync();
@@ -67,15 +68,17 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
+    <ThemeProvider>
       <LanguageProvider>
-        <ThemeProvider>
-          <ProfileProvider>
-            <AppLayout />
-            <StatusBar style="auto" />
-          </ProfileProvider>
-        </ThemeProvider>
+        <NotificationProvider>
+          <AuthProvider>
+            <ProfileProvider>
+              <AppLayout />
+              <StatusBar style="auto" />
+            </ProfileProvider>
+          </AuthProvider>
+        </NotificationProvider>
       </LanguageProvider>
-    </AuthProvider>
+    </ThemeProvider>
   );
 }

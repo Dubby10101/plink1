@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,9 +9,14 @@ import {
   Platform,
   TouchableOpacity,
   Dimensions,
+  Animated,
+  Modal,
+  TextInput,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as WebBrowser from 'expo-web-browser';
 import {
   Share2,
   Lock,
@@ -21,6 +26,10 @@ import {
   Music,
   UserCircle2,
   Settings,
+  Copy,
+  Pen,
+  X,
+  Save,
 } from 'lucide-react-native';
 import LinkCard from '@/components/LinkCard';
 import SocialButton from '@/components/SocialButton';
@@ -28,6 +37,7 @@ import TabbedSlider from '@/components/TabbedSlider';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useNotification } from '@/contexts/NotificationContext';
 import { availableSocialMedia } from '@/constants/socials';
 
 const { width } = Dimensions.get('window');
@@ -109,15 +119,36 @@ const colorThemes = [
 ];
 
 export default function PublicProfile({ profile, isPublicView = false, onSettingsPress, activeColor, inactiveColor }: PublicProfileProps) {
+  if (!profile) {
+    return null;
+  }
   const { trackProfileView, trackLinkClick, trackSocialClick } = useAnalytics();
   const { t } = useLanguage();
   const { theme } = useTheme();
+  const { showNotification } = useNotification();
+  const [isShareModalVisible, setShareModalVisible] = useState(false);
+  const floatAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (isPublicView) {
       trackProfileView();
     }
-  }, [isPublicView, trackProfileView]);
+
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(floatAnim, {
+          toValue: -10,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(floatAnim, {
+          toValue: 0,
+          duration: 1000,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, [isPublicView, trackProfileView, floatAnim]);
 
   const socialMedia: SocialMediaItem[] = (profile.socialMediaLinks || [])
     .filter(link => link.isVisible)
@@ -131,28 +162,17 @@ export default function PublicProfile({ profile, isPublicView = false, onSetting
       };
     });
 
-  const handleShare = async () => {
-    try {
-      const shareData = {
-        title: `Check out ${profile.name}'s profile!`,
-        message: `Check out ${profile.name}'s profile!`,
-        url: Platform.OS === 'web' ? `${window.location.origin}/p/${profile.username}` : `https://plink.com/p/${profile.username}`,
-      };
+  const handleShare = () => {
+    setShareModalVisible(true);
+  };
 
-      if (Platform.OS === 'web') {
-        if (navigator.share) {
-          await navigator.share(shareData);
-        } else {
-          await navigator.clipboard.writeText(shareData.url);
-          alert('Profile link copied to clipboard!');
-        }
-      } else {
-        await Share.share({
-          message: `${shareData.message} ${shareData.url}`,
-        });
-      }
-    } catch (error) {
-      console.error('Error sharing:', error);
+  const handleCopyUrl = async () => {
+    const url = `plink.com/${profile.username}`;
+    if (Platform.OS === 'web') {
+      await navigator.clipboard.writeText(url);
+      showNotification(t('profile.linkCopied'));
+    } else {
+      await Share.share({ message: url });
     }
   };
 
@@ -204,12 +224,12 @@ export default function PublicProfile({ profile, isPublicView = false, onSetting
   const tabs = [
     {
       id: 'social-links',
-      title: 'Social Links',
+      title: t('profile.socialLinks'),
       content: socialLinksContent,
     },
     {
       id: 'connect',
-      title: t('home.connect'),
+      title: t('profile.connectWithMe'),
       content: socialMediaContent,
     },
   ];
@@ -218,7 +238,17 @@ export default function PublicProfile({ profile, isPublicView = false, onSetting
     <View style={styles.container}>
       {!isPublicView && (
         <View style={styles.floatingButtons}>
-          <Image source={require('@/assets/images/plink_logo.png')} style={styles.logo} />
+          <View>
+            <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync('https://www.plink.com')}>
+              <Animated.View style={[styles.speechBubbleWrapper, { transform: [{ translateY: floatAnim }] }]}>
+                <View style={styles.speechBubble}>
+                  <Text style={styles.speechBubbleText}>Create your PLINK !</Text>
+                </View>
+                <View style={styles.speechBubbleTail} />
+              </Animated.View>
+            </TouchableOpacity>
+            <Image source={require('@/assets/images/plink_logo.png')} style={styles.logo} />
+          </View>
           <View style={styles.floatingButtonActions}>
             <TouchableOpacity
               style={styles.floatingButton}
@@ -283,7 +313,10 @@ export default function PublicProfile({ profile, isPublicView = false, onSetting
           </View>
         </View>
 
-        <View style={styles.linksSection}>
+        <View style={[
+          styles.linksSection,
+          profile.linksBackgroundType === 'color' && { backgroundColor: profile.linksBackgroundColor }
+        ]}>
           {profile.linksBackgroundType === 'image' && profile.linksBackgroundImage && (
             <View style={styles.linksBackgroundContainer}>
               <Image
@@ -303,12 +336,44 @@ export default function PublicProfile({ profile, isPublicView = false, onSetting
               key={profile.selectedColorTheme}
               tabs={tabs}
               activeColor={activeColor}
-              inactiveColor={inactiveColor}
+              inactiveColor={currentTheme.linkTextColor}
               backgroundColor={currentTheme.linkCardBackground}
             />
           )}
         </View>
       </ScrollView>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={isShareModalVisible}
+        onRequestClose={() => {
+          setShareModalVisible(!isShareModalVisible);
+        }}
+      >
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShareModalVisible(!isShareModalVisible)}
+            >
+              <X size={24} color="#000" />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Share your Plink !</Text>
+            <View style={styles.urlContainer}>
+              <Image source={require('@/assets/images/plink_logo.png')} style={styles.modalLogo} />
+              <TextInput
+                style={styles.urlInput}
+                value={`plink.com/${profile.username}`}
+                editable={false}
+              />
+              <TouchableOpacity style={styles.actionButton} onPress={handleCopyUrl}>
+                <Copy size={20} color="#000" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -318,10 +383,102 @@ const createStyles = (theme: any) => StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalView: {
+    margin: 20,
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    width: '90%',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 15,
+  },
+  urlContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+  },
+  modalLogo: {
+    width: 30,
+    height: 30,
+    marginRight: 10,
+  },
+  urlInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 20,
+    color: 'black',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    fontSize: 16,
+  },
+  actionButton: {
+    marginLeft: 10,
+  },
   logo: {
     width: 100,
     height: 40,
     resizeMode: 'contain',
+  },
+  speechBubbleWrapper: {
+    position: 'absolute',
+    bottom: '100%',
+    left: 0,
+    marginBottom: 12,
+    alignItems: 'flex-start',
+    zIndex: 1,
+  },
+  speechBubble: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderWidth: 3,
+    borderColor: '#000000',
+    width: 180,
+  },
+  speechBubbleTail: {
+    width: 0,
+    height: 0,
+    backgroundColor: 'transparent',
+    borderStyle: 'solid',
+    borderTopWidth: 15,
+    borderTopColor: '#000000',
+    borderLeftWidth: 10,
+    borderLeftColor: 'transparent',
+    borderRightWidth: 10,
+    borderRightColor: 'transparent',
+    position: 'absolute',
+    bottom: -15,
+    left: 20,
+  },
+  speechBubbleText: {
+    color: '#000000',
+    fontSize: 14,
+    fontFamily: 'Inter-Bold',
   },
   floatingButtons: {
     position: 'absolute',

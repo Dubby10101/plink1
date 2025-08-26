@@ -46,9 +46,10 @@ interface ProfileData {
   socialMediaLinks: SocialMediaLink[];
   isPrivate: boolean;
   customThemes?: CustomTheme[];
+  role: string;
 }
 
-const defaultProfile: Omit<ProfileData, 'username' | 'name' | 'email' | 'joined'> = {
+const defaultProfile: Omit<ProfileData, 'username' | 'name' | 'email' | 'joined' | 'role'> = {
   bio: '',
   subtitle: '',
   location: '',
@@ -65,8 +66,8 @@ const defaultProfile: Omit<ProfileData, 'username' | 'name' | 'email' | 'joined'
 };
 
 interface ProfileContextType {
-  profile: ProfileData;
-  setProfile: (profile: ProfileData) => void;
+  profile: ProfileData | null;
+  setProfile: (profile: ProfileData | null) => void;
   isLoading: boolean;
 }
 
@@ -74,40 +75,25 @@ const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  
-  const getInitialProfile = (): ProfileData => {
-    if (user) {
-      return {
+
+  const storageKey = user ? `userProfile_${user.email}` : 'userProfile_guest';
+  const [profile, setProfile, isLoading] = useStorage<ProfileData | null>(storageKey, null);
+
+  useEffect(() => {
+    if (user && !profile) {
+      const newProfile: ProfileData = {
         ...defaultProfile,
         username: user.fullName.toLowerCase().replace(/\s+/g, '') + Math.random().toString(36).substring(2, 8),
         name: user.fullName,
         email: user.email,
+        role: user.role,
         joined: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
       };
+      setProfile(newProfile);
+    } else if (!user) {
+      setProfile(null);
     }
-    // This should ideally not happen if ProfileProvider is used within AuthProvider
-    return {
-      ...defaultProfile,
-      username: 'guest',
-      name: 'Guest',
-      email: '',
-      joined: '',
-    };
-  };
-
-  const storageKey = user ? `userProfile_${user.email}` : 'userProfile_guest';
-  const [profile, setProfile, isLoading] = useStorage<ProfileData>(storageKey, getInitialProfile());
-
-  useEffect(() => {
-    if (user && !isLoading) {
-      // When user changes, we might need to reload or reset profile.
-      // useStorage hook should handle loading the correct profile based on the key.
-      // If the profile loaded is for a different user (e.g., after logout/login), reset it.
-      if (profile.email !== user.email) {
-        setProfile(getInitialProfile());
-      }
-    }
-  }, [user, isLoading]);
+  }, [user, setProfile]);
 
 
   return (
